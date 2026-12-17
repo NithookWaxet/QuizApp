@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
@@ -94,10 +95,13 @@ fun FlashcardsScreen(
     val s = LocalStrings.current
     val context = LocalContext.current
 
-    var allOrderedCards by remember(module.id, customCards) {
+    val initialOrder = remember(module.id, customCards) {
         val base = if (!customCards.isNullOrEmpty()) customCards else module.cards
-        mutableStateOf(SpacedRepetitionEngine.orderCardsForGoal(base, LearnStudyGoal.MEMORIZE_ALL))
+        SpacedRepetitionEngine.orderCardsForGoal(base, LearnStudyGoal.MEMORIZE_ALL)
     }
+
+    var originalOrder by remember(initialOrder) { mutableStateOf(initialOrder) }
+    var allOrderedCards by remember(initialOrder) { mutableStateOf(initialOrder) }
 
     val missedQueue = remember { mutableStateListOf<Flashcard>() }
 
@@ -139,6 +143,26 @@ fun FlashcardsScreen(
             engine?.stop()
             engine?.shutdown()
         }
+    }
+
+    fun restartRound(cards: List<Flashcard>) {
+        isAutoPlaying = false
+        ttsEngine?.stop()
+        allOrderedCards = cards
+        val (firstBlock, cursor) = SpacedRepetitionEngine.buildNextBlockOf8(cards, 0, emptyList())
+        currentBlockCards = firstBlock
+        nextUnseenCursor = cursor
+        currentBlockNumber = 1
+        currentIndex = 0
+        missedQueue.clear()
+        historyStack.clear()
+        missedCardsInSession.clear()
+        knowCount = 0
+        stillLearningCount = 0
+        stepFlipMap.clear()
+        lastTransitionDir = 1
+        hasBeenOpened = false
+        showCompletionDialog = false
     }
 
     val speakCardText: (String) -> Unit = { text ->
@@ -259,20 +283,16 @@ fun FlashcardsScreen(
                     }
                 },
                 actions = {
+                    if (allOrderedCards != originalOrder) {
+                        IconButton(
+                            onClick = { restartRound(originalOrder) },
+                            modifier = Modifier.testTag("restore_order_button")
+                        ) {
+                            Icon(Icons.Default.Restore, contentDescription = s.restoreOrder)
+                        }
+                    }
                     IconButton(
-                        onClick = {
-                            allOrderedCards = allOrderedCards.shuffled()
-                            missedQueue.clear()
-                            val (firstBlock, cursor) = SpacedRepetitionEngine.buildNextBlockOf8(allOrderedCards, 0, emptyList())
-                            currentBlockCards = firstBlock
-                            nextUnseenCursor = cursor
-                            currentBlockNumber = 1
-                            currentIndex = 0
-                            stepFlipMap.clear()
-                            lastTransitionDir = 1
-                            hasBeenOpened = false
-                            historyStack.clear()
-                        },
+                        onClick = { restartRound(allOrderedCards.shuffled()) },
                         modifier = Modifier.testTag("shuffle_button")
                     ) {
                         Icon(
@@ -493,20 +513,8 @@ fun FlashcardsScreen(
                 if (missedCardsInSession.isNotEmpty()) {
                     Button(
                         onClick = {
-                            allOrderedCards = missedCardsInSession.toList()
-                            missedCardsInSession.clear()
-                            missedQueue.clear()
-                            historyStack.clear()
-                            val (firstBlock, cursor) = SpacedRepetitionEngine.buildNextBlockOf8(allOrderedCards, 0, emptyList())
-                            currentBlockCards = firstBlock
-                            nextUnseenCursor = cursor
-                            currentBlockNumber = 1
-                            currentIndex = 0
-                            knowCount = 0
-                            stillLearningCount = 0
-                            stepFlipMap.clear()
-                            lastTransitionDir = 1
-                            showCompletionDialog = false
+                            originalOrder = missedCardsInSession.toList()
+                            restartRound(originalOrder)
                         },
                         modifier = Modifier.testTag("repeat_unlearned_flashcards_btn")
                     ) {
@@ -521,19 +529,8 @@ fun FlashcardsScreen(
                 } else {
                     Button(
                         onClick = {
-                            allOrderedCards = SpacedRepetitionEngine.orderCardsForGoal(module.cards, LearnStudyGoal.MEMORIZE_ALL)
-                            missedQueue.clear()
-                            historyStack.clear()
-                            val (firstBlock, cursor) = SpacedRepetitionEngine.buildNextBlockOf8(allOrderedCards, 0, emptyList())
-                            currentBlockCards = firstBlock
-                            nextUnseenCursor = cursor
-                            currentBlockNumber = 1
-                            currentIndex = 0
-                            knowCount = 0
-                            stillLearningCount = 0
-                            stepFlipMap.clear()
-                            lastTransitionDir = 1
-                            showCompletionDialog = false
+                            originalOrder = initialOrder
+                            restartRound(originalOrder)
                         }
                     ) {
                         Icon(imageVector = Icons.Default.Refresh, contentDescription = null)

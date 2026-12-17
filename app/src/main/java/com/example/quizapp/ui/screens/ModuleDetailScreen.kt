@@ -108,6 +108,7 @@ fun ModuleDetailScreen(
     onOpenLearn: (List<Flashcard>?) -> Unit,
     onOpenTest: (List<Flashcard>?) -> Unit,
     onOpenExport: () -> Unit = {},
+    onReturnToStudy: (String) -> Unit = {},
     onToggleStar: (String) -> Unit = {},
     onDeleteModule: () -> Unit = {},
     onAddCard: (term: String, definition: String, example: String?, image: CardImageUpdate) -> Unit = { _, _, _, _ -> },
@@ -806,6 +807,7 @@ fun ModuleDetailScreen(
                         onLongPressSpeak = {
                             ttsPickerTargetText = fullPhrase
                         },
+                        onReturnToStudy = { onReturnToStudy(card.id) },
                         onToggleStar = { onToggleStar(card.id) },
                         onEdit = { editingCard = card }
                     )
@@ -1182,6 +1184,7 @@ private fun TermItemMd3Card(
     card: Flashcard,
     onSpeak: () -> Unit,
     onLongPressSpeak: () -> Unit,
+    onReturnToStudy: () -> Unit,
     onToggleStar: () -> Unit,
     onEdit: () -> Unit
 ) {
@@ -1308,8 +1311,17 @@ private fun TermItemMd3Card(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                if (card.status != CardMasteryStatus.NOT_STUDIED) {
+                    TextButton(
+                        onClick = onReturnToStudy,
+                        modifier = Modifier.testTag("return_to_study_${card.id}")
+                    ) {
+                        Text(s.returnToStudy)
+                    }
+                }
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = statusColor.copy(alpha = 0.14f)

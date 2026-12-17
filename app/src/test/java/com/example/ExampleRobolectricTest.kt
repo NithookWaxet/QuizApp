@@ -220,6 +220,33 @@ class ExampleRobolectricTest {
     }
 
     @Test
+    fun `Returning one mastered card persists without counting an answer`() {
+        val repo = QuizRepository(context)
+        val module = repo.modules.value.first()
+        val id = module.cards.first().id
+        repo.toggleCardStarred(module.id, id)
+        repeat(2) { repo.updateCardMastery(module.id, id, true) }
+        val stats = repo.userStats.value
+        val before = repo.modules.value.first().cards.first()
+        assertTrue(before.isMastered)
+
+        assertTrue(repo.returnCardToStudy(module.id, id))
+        assertFalse(repo.returnCardToStudy(module.id, id))
+        val restored = QuizRepository(context)
+        val cards = restored.modules.value.first { it.id == module.id }.cards
+        val card = cards.first { it.id == id }
+        assertEquals(CardMasteryStatus.NOT_STUDIED, card.status)
+        assertEquals(before.isStarred, card.isStarred)
+        assertEquals(before.reviewCount, card.reviewCount)
+        assertEquals(before.lapses, card.lapses)
+        assertTrue(card.needsReview)
+        assertTrue(card.nextReviewTimestamp in 1L..System.currentTimeMillis())
+        assertEquals(module.cards.map { it.id }, cards.map { it.id })
+        assertEquals(stats.todayStudied, restored.userStats.value.todayStudied)
+        assertEquals(stats.totalCardsLearned - 1, restored.userStats.value.totalCardsLearned)
+    }
+
+    @Test
     fun `Word mastery tracking transitions between NOT_STUDIED, LEARNING, MASTERED and needsReview`() {
         val quizRepo = QuizRepository(context)
         val mod = quizRepo.modules.value.first()

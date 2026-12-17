@@ -1568,21 +1568,46 @@ class QuizRepository(private val context: Context) {
             }
         }
         current[mIdx] = mod.copy(cards = updatedCards)
+        saveStudyProgress(current, countAnswer = baseline == null)
+        return true
+    }
+
+    /** Return a card to study without recording a wrong answer or losing review history. */
+    fun returnCardToStudy(moduleId: String, cardId: String): Boolean {
+        val current = _modules.value.toMutableList()
+        val index = current.indexOfFirst { it.id == moduleId }
+        if (index < 0) return false
+        val module = current[index]
+        val cards = module.cards.toMutableList()
+        val position = cards.indexOfFirst { it.id == cardId }
+        if (position < 0 || cards[position].status == CardMasteryStatus.NOT_STUDIED) return false
+        cards[position] = cards[position].copy(
+            isMastered = false,
+            masteryScore = 0,
+            repetitions = 0,
+            intervalDays = 0,
+            needsReview = true,
+            nextReviewTimestamp = System.currentTimeMillis()
+        )
+        current[index] = module.copy(cards = cards)
+        saveStudyProgress(current, countAnswer = false)
+        return true
+    }
+
+    private fun saveStudyProgress(current: List<StudyModule>, countAnswer: Boolean) {
         _modules.value = current
         persistCardProgress(current)
         persistCustomModules(current.filter { !it.id.startsWith("seed_") })
         persistModifiedSeedModules(current.filter { it.id.startsWith("seed_") })
 
-        // Recalculate total mastered cards across all modules and increment todayStudied
         val totalMasteredAcrossAll = current.sumOf { m -> m.cards.count { it.status == CardMasteryStatus.MASTERED } }
         val currentStats = _userStats.value
         val updatedStats = currentStats.copy(
-            todayStudied = if (baseline == null) currentStats.todayStudied + 1 else currentStats.todayStudied,
+            todayStudied = if (countAnswer) currentStats.todayStudied + 1 else currentStats.todayStudied,
             totalCardsLearned = totalMasteredAcrossAll
         )
         _userStats.value = updatedStats
         persistUserStats(updatedStats)
-        return true
     }
 
     fun toggleCardStarred(moduleId: String, cardId: String) {

@@ -263,6 +263,7 @@ fun QuizAppNavHost(repository: QuizRepository) {
                 val mod = resolveModule(screen.moduleId)
                 if (mod != null) {
                     ModuleDetailScreen(
+                        onReturnToStudy = { repository.returnCardToStudy(mod.id, it) },
                         module = mod,
                         reviewStats = reviewSnapshot.statsFor(mod.id),
                         onStartReview = {
