@@ -51,6 +51,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import org.json.JSONObject
+import org.json.JSONArray
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -92,41 +94,77 @@ fun FlashcardsScreen(
     onAddRecentTtsLanguage: (String) -> Unit = {},
     onClearRecentTtsLanguages: () -> Unit = {}
 ) {
+    val session = rememberSession("Flashcards", module, customCards)
+    if (session.ask) {
+        session.Resume(onBack)
+        return
+    }
+    androidx.compose.runtime.key(session.generation) {
+        FlashcardsRound(session, module, onBack, onUpdateMastery, onToggleStar, recentTtsLanguages, onAddRecentTtsLanguage, onClearRecentTtsLanguages)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FlashcardsRound(
+    session: StudySession,
+    module: StudyModule,
+    onBack: () -> Unit,
+    onUpdateMastery: (String, Boolean) -> Unit,
+    onToggleStar: (String) -> Unit = {},
+    recentTtsLanguages: List<String> = emptyList(),
+    onAddRecentTtsLanguage: (String) -> Unit = {},
+    onClearRecentTtsLanguages: () -> Unit = {}
+) {
+    val saved = session.saved
     val s = LocalStrings.current
     val context = LocalContext.current
 
-    val initialOrder = remember(module.id, customCards) {
-        val base = if (!customCards.isNullOrEmpty()) customCards else module.cards
-        SpacedRepetitionEngine.orderCardsForGoal(base, LearnStudyGoal.MEMORIZE_ALL)
-    }
+    val initialOrder = remember { session.order() }
 
-    var originalOrder by remember(initialOrder) { mutableStateOf(initialOrder) }
     var allOrderedCards by remember(initialOrder) { mutableStateOf(initialOrder) }
 
-    val missedQueue = remember { mutableStateListOf<Flashcard>() }
+    val missedQueue = remember { mutableStateListOf<Flashcard>().apply { addAll(session.cards("missed")) } }
 
-    val initialBlockPair = remember(allOrderedCards) {
+    val initialBlockPair = remember {
         SpacedRepetitionEngine.buildNextBlockOf8(allOrderedCards, 0, emptyList())
     }
 
-    var currentBlockCards by remember(allOrderedCards) { mutableStateOf(initialBlockPair.first) }
-    var nextUnseenCursor by remember(allOrderedCards) { mutableIntStateOf(initialBlockPair.second) }
-    var currentBlockNumber by remember(allOrderedCards) { mutableIntStateOf(1) }
+    var currentBlockCards by remember { mutableStateOf(session.cards("block").ifEmpty { initialBlockPair.first }) }
+    var nextUnseenCursor by remember { mutableIntStateOf(saved?.optInt("cursor") ?: initialBlockPair.second) }
+    var currentBlockNumber by remember { mutableIntStateOf(saved?.optInt("number") ?: 1) }
 
-    var currentIndex by remember { mutableIntStateOf(0) }
+    var currentIndex by remember { mutableIntStateOf(saved?.optInt("currentIndex") ?: 0) }
     val stepFlipMap = remember { mutableStateMapOf<String, Boolean>() }
     var lastTransitionDir by remember { mutableIntStateOf(1) }
     val activeCardId = currentBlockCards.getOrNull(currentIndex)?.id
     val currentStepKey = "${currentBlockNumber}_${currentIndex}_${activeCardId.orEmpty()}"
     val isFlipped = stepFlipMap[currentStepKey] ?: false
     var hasBeenOpened by remember(currentStepKey) { mutableStateOf(false) }
-    var stillLearningCount by remember { mutableIntStateOf(0) }
-    var knowCount by remember { mutableIntStateOf(0) }
+    var stillLearningCount by remember { mutableIntStateOf(saved?.optInt("stillLearningCount") ?: 0) }
+    var knowCount by remember { mutableIntStateOf(saved?.optInt("knowCount") ?: 0) }
     var isAutoPlaying by remember { mutableStateOf(false) }
     var showCompletionDialog by remember { mutableStateOf(false) }
 
-    val missedCardsInSession = remember { mutableStateListOf<Flashcard>() }
-    val historyStack = remember { mutableStateListOf<Pair<Flashcard, Boolean>>() }
+    val missedCardsInSession = remember { mutableStateListOf<Flashcard>().apply { addAll(session.cards("wrong")) } }
+    val historyStack = remember {
+        mutableStateListOf<Pair<Flashcard, Boolean>>().apply {
+            val decisions = saved?.optJSONArray("decisions")
+            session.cards("history").forEachIndexed { i, card -> add(card to (decisions?.optBoolean(i) == true)) }
+        }
+    }
+
+    session.Persist {
+        if (showCompletionDialog || currentBlockCards.isEmpty()) null else JSONObject()
+            .putCards("order", allOrderedCards).putCards("block", currentBlockCards)
+            .putCards("missed", missedQueue).putCards("wrong", missedCardsInSession)
+            .putCards("history", historyStack.map { it.first })
+            .put("decisions", JSONArray(historyStack.map { it.second }))
+            .put("cursor", nextUnseenCursor).put("number", currentBlockNumber)
+            .put("currentIndex", currentIndex).put("knowCount", knowCount)
+            .put("stillLearningCount", stillLearningCount)
+            .put("position", "Блок $currentBlockNumber • Карточка ${currentIndex + 1} из ${currentBlockCards.size}")
+    }
 
     var ttsEngine by remember { mutableStateOf<TextToSpeech?>(null) }
     var ttsPickerTargetText by remember { mutableStateOf<String?>(null) }
@@ -283,24 +321,7 @@ fun FlashcardsScreen(
                     }
                 },
                 actions = {
-                    if (allOrderedCards != originalOrder) {
-                        IconButton(
-                            onClick = { restartRound(originalOrder) },
-                            modifier = Modifier.testTag("restore_order_button")
-                        ) {
-                            Icon(Icons.Default.Restore, contentDescription = s.restoreOrder)
-                        }
-                    }
-                    IconButton(
-                        onClick = { restartRound(allOrderedCards.shuffled()) },
-                        modifier = Modifier.testTag("shuffle_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Shuffle,
-                            contentDescription = s.shuffleCards,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    session.Menu()
                     IconButton(
                         onClick = { isAutoPlaying = !isAutoPlaying },
                         modifier = Modifier.testTag("autoplay_button")
@@ -513,8 +534,7 @@ fun FlashcardsScreen(
                 if (missedCardsInSession.isNotEmpty()) {
                     Button(
                         onClick = {
-                            originalOrder = missedCardsInSession.toList()
-                            restartRound(originalOrder)
+                            restartRound(missedCardsInSession.toList())
                         },
                         modifier = Modifier.testTag("repeat_unlearned_flashcards_btn")
                     ) {
@@ -529,8 +549,7 @@ fun FlashcardsScreen(
                 } else {
                     Button(
                         onClick = {
-                            originalOrder = initialOrder
-                            restartRound(originalOrder)
+                            session.restart()
                         }
                     ) {
                         Icon(imageVector = Icons.Default.Refresh, contentDescription = null)

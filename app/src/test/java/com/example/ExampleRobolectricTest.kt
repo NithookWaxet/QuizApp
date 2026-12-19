@@ -126,19 +126,16 @@ class ExampleRobolectricTest {
             )
         }
 
-        val examSteps = SpacedRepetitionEngine.buildLearnStepsForBlock(blockCards, LearnStudyGoal.EXAM_PREP)
-        assertTrue(examSteps.size > 8)
-        val mcSteps = examSteps.take(8)
-        val writtenSteps = examSteps.drop(8)
-        assertTrue(mcSteps.all { it.questionType == LearnQuestionType.MULTIPLE_CHOICE })
-        assertTrue(writtenSteps.isNotEmpty())
-        assertTrue(writtenSteps.all { it.questionType == LearnQuestionType.WRITTEN })
-        val blockIds = blockCards.map { it.id }.toSet()
-        assertTrue(writtenSteps.all { it.card.id in blockIds })
-
-        val memorizeAllSteps = SpacedRepetitionEngine.buildLearnStepsForBlock(blockCards, LearnStudyGoal.MEMORIZE_ALL)
-        val memorizeWritten = memorizeAllSteps.drop(8)
-        assertTrue("MEMORIZE_ALL should include written practice for words from the block", memorizeWritten.size >= writtenSteps.size)
+        for (goal in LearnStudyGoal.entries) {
+            for (size in 1..8) {
+                val cards = blockCards.take(size)
+                val steps = SpacedRepetitionEngine.buildLearnStepsForBlock(cards, goal)
+                assertEquals(cards, steps.take(size).map { it.card })
+                assertTrue(steps.take(size).all { it.questionType == LearnQuestionType.MULTIPLE_CHOICE })
+                assertEquals(cards, steps.drop(size).map { it.card })
+                assertTrue(steps.drop(size).all { it.questionType == LearnQuestionType.WRITTEN })
+            }
+        }
     }
 
     @Test

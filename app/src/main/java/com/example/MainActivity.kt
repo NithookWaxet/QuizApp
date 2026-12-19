@@ -55,6 +55,7 @@ sealed class Screen {
     data object Home : Screen()
     data class Library(val initialTab: Int = 0) : Screen()
     data class ModuleDetail(val moduleId: String) : Screen()
+    data class Browse(val moduleId: String) : Screen()
     data class Flashcards(val moduleId: String, val customCards: List<Flashcard>? = null) : Screen()
     data class Learn(val moduleId: String, val customCards: List<Flashcard>? = null) : Screen()
     data class Test(val moduleId: String, val customCards: List<Flashcard>? = null) : Screen()
@@ -190,6 +191,7 @@ fun QuizAppNavHost(repository: QuizRepository) {
     if (currentScreen !is Screen.Home) {
         BackHandler {
             currentScreen = when (val s = currentScreen) {
+                is Screen.Browse -> Screen.ModuleDetail(s.moduleId)
                 is Screen.Flashcards -> Screen.ModuleDetail(s.moduleId)
                 is Screen.Learn -> Screen.ModuleDetail(s.moduleId)
                 is Screen.Test -> Screen.ModuleDetail(s.moduleId)
@@ -273,6 +275,8 @@ fun QuizAppNavHost(repository: QuizRepository) {
                             }
                         },
                         onBack = { currentScreen = Screen.Home },
+                        onOpenBrowse = { currentScreen = Screen.Browse(mod.id) },
+                        onResetMastery = { repository.resetMastery(mod.id, it) },
                         onOpenFlashcards = { customCards ->
                             repository.markModuleOpened(mod.id)
                             currentScreen = Screen.Flashcards(mod.id, customCards)
@@ -313,6 +317,13 @@ fun QuizAppNavHost(repository: QuizRepository) {
                     )
                 } else {
                     currentScreen = Screen.Home
+                }
+            }
+            is Screen.Browse -> {
+                val mod = resolveModule(screen.moduleId)
+                if (mod == null) currentScreen = Screen.Home
+                else com.example.quizapp.ui.screens.BrowseScreen(mod) {
+                    currentScreen = Screen.ModuleDetail(mod.id)
                 }
             }
             is Screen.Flashcards -> {

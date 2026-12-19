@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Style
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.AlertDialog
@@ -122,7 +123,9 @@ fun ModuleDetailScreen(
     /** Разбивка карточек модуля по категориям расписания (новые / изучаются / к повторению / ждут срока). */
     reviewStats: ModuleReviewStats = ModuleReviewStats(),
     /** Повторить только карточки этого модуля, у которых наступил срок; null — кнопки нет. */
-    onStartReview: (() -> Unit)? = null
+    onStartReview: (() -> Unit)? = null,
+    onOpenBrowse: () -> Unit = {},
+    onResetMastery: (Set<CardMasteryStatus>) -> Unit = {}
 ) {
     val s = LocalStrings.current
     val context = LocalContext.current
@@ -133,6 +136,8 @@ fun ModuleDetailScreen(
     var selectedFilter by remember { mutableIntStateOf(0) }
     var sortByStatus by remember { mutableStateOf(false) }
 
+    var showReset by remember { mutableStateOf(false) }
+    if (showReset) ResetMasteryDialog(module, onResetMastery) { showReset = false }
     var showAddTermDialog by remember { mutableStateOf(false) }
     var editingCard by remember { mutableStateOf<Flashcard?>(null) }
     var showEditModuleDialog by remember { mutableStateOf(false) }
@@ -453,6 +458,12 @@ fun ModuleDetailScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StudyModeMd3Row(
+                        icon = Icons.Default.Visibility,
+                        title = "Просмотр",
+                        onClick = onOpenBrowse,
+                        testTag = "mode_browse_button"
+                    )
+                    StudyModeMd3Row(
                         icon = Icons.Default.Style,
                         title = s.flashcardsMode,
                         onClick = { onOpenFlashcards(null) },
@@ -470,6 +481,10 @@ fun ModuleDetailScreen(
                         onClick = { onOpenTest(null) },
                         testTag = "mode_test_button"
                     )
+
+                    if (module.learningCount + module.masteredCount > 0) {
+                        TextButton(onClick = { showReset = true }) { Text("Сбросить прогресс") }
+                    }
 
                     if (starredCards.isNotEmpty()) {
                         OutlinedCard(

@@ -277,55 +277,12 @@ object SpacedRepetitionEngine {
         return block to cursor
     }
 
-    /**
-     * Builds the initial sequence of LearnStepItems for an 8-card block:
-     * Phase 1: All cards in the block are tested via Multiple Choice (тест-выбор).
-     * Phase 2: A subset of cards from this block are then tested via Written keyboard input (письменный ввод)
-     *          right after the multiple choice questions of the block!
-     *
-     * Goal customization:
-     * - EXAM_PREP: ~Half of the block (3 to 4 cards) are selected for written reinforcement.
-     * - MEMORIZE_ALL: Up to 5-6 cards (or all cards in small blocks) are selected for written reinforcement.
-     */
+    /** Both goals require a written answer for every text term. */
+    @Suppress("UNUSED_PARAMETER")
     fun buildLearnStepsForBlock(
         blockCards: List<Flashcard>,
         goal: LearnStudyGoal
-    ): List<LearnStepItem> {
-        if (blockCards.isEmpty()) return emptyList()
-        val steps = mutableListOf<LearnStepItem>()
-
-        blockCards.forEach { card ->
-            steps.add(
-                LearnStepItem(
-                    card = card,
-                    questionType = LearnQuestionType.MULTIPLE_CHOICE
-                )
-            )
-        }
-
-        val writtenCount = when (goal) {
-            LearnStudyGoal.EXAM_PREP -> (blockCards.size / 2).coerceIn(1, 4)
-            LearnStudyGoal.MEMORIZE_ALL -> ((blockCards.size * 2) / 3).coerceAtLeast(1).coerceAtMost(blockCards.size)
-        }
-
-        // Prioritize cards that need more practice or shorter terms suitable for typing
-        val writtenCandidates = blockCards
-            .sortedWith(
-                compareByDescending<Flashcard> { it.needsReview || it.lapses > 0 }
-                    .thenBy { it.masteryScore }
-                    .thenBy { it.term.length }
-            )
-            .take(writtenCount)
-
-        writtenCandidates.forEach { card ->
-            steps.add(
-                LearnStepItem(
-                    card = card,
-                    questionType = LearnQuestionType.WRITTEN
-                )
-            )
-        }
-
-        return steps
-    }
+    ): List<LearnStepItem> =
+        blockCards.map { LearnStepItem(it, LearnQuestionType.MULTIPLE_CHOICE) } +
+            blockCards.filter { it.term.isNotBlank() }.map { LearnStepItem(it, LearnQuestionType.WRITTEN) }
 }

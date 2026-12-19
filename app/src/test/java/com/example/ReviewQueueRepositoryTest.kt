@@ -8,6 +8,8 @@ import com.example.quizapp.data.model.CardMasteryStatus
 import com.example.quizapp.data.model.Flashcard
 import com.example.quizapp.data.model.StudyModule
 import com.example.quizapp.data.repository.QuizRepository
+import com.example.quizapp.ui.screens.StudySession
+import com.example.quizapp.ui.screens.putCards
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -445,4 +447,38 @@ class ReviewQueueRepositoryTest {
 
     private fun com.example.quizapp.data.algorithm.ReviewSnapshot.dueCardsIn(moduleId: String): Int =
         dueCards.count { it.moduleId == moduleId }
+
+    @Test
+    fun resetOnlySelectedCategory() {
+        val repo = QuizRepository(context)
+        val module = customModule("reset")
+        repo.saveModule(module.copy(cards = listOf(
+            module.cards.first().copy(masteryScore = 1, isStarred = true, nextReviewTimestamp = 5000L),
+            module.cards.last().copy(masteryScore = 2, isMastered = true)
+        )))
+        repo.resetMastery("reset", setOf(CardMasteryStatus.LEARNING))
+        val restored = QuizRepository(context)
+        assertEquals(module.cards.first().copy(isStarred = true), restored.card("reset", "reset-c1"))
+        assertEquals(CardMasteryStatus.MASTERED, restored.card("reset", "reset-c2").status)
+    }
+
+    @Test
+    fun sessionRestoresOrderAndRestartIsIsolated() {
+        val prefs = context.getSharedPreferences("sessions_test", 0)
+        val deck = customModule("deck", 8).cards
+        fun open(key: String) = StudySession(prefs, key, deck, true)
+        val state = JSONObject().putCards("order", deck.reversed()).put("index", 5)
+        open("browse").restart(true)
+        open("browse").save(state)
+        open("learn").save(state)
+        val restored = open("browse")
+        assertTrue(restored.ask)
+        assertEquals(5, restored.saved!!.getInt("index"))
+        assertEquals(deck.reversed(), restored.order())
+        assertFalse(StudySession(prefs, "browse", deck.drop(1), true).ask)
+        restored.restart()
+        assertTrue(open("browse").shuffled)
+        assertFalse(open("browse").ask)
+        assertTrue(open("learn").ask)
+    }
 }

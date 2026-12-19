@@ -72,7 +72,8 @@ fun FlashcardView(
     onSpeak: (String) -> Unit,
     onLongPressSpeak: ((String) -> Unit)? = null,
     onToggleStar: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    browsing: Boolean = false
 ) {
     val s = LocalStrings.current
     val coroutineScope = rememberCoroutineScope()
@@ -100,6 +101,7 @@ fun FlashcardView(
     val swipeAlpha = (1f - (abs(currentOffset) / 900f)).coerceIn(0.15f, 1f)
 
     val borderStroke = when {
+        browsing -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         currentOffset > 120f -> BorderStroke(2.5.dp, StatusMasteredDark)
         currentOffset < -120f -> BorderStroke(2.5.dp, StatusLearningDark)
         else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -117,6 +119,10 @@ fun FlashcardView(
                         coroutineScope.launch {
                             val offsetNow = dragOffsetX.value
                             when {
+                                browsing && abs(offsetNow) > 140f -> {
+                                    dragOffsetX.snapTo(0f)
+                                    if (offsetNow > 0) onSwipeRight() else onSwipeLeft()
+                                }
                                 offsetNow > 140f -> {
                                     isSwipingOut = true
                                     dragOffsetX.animateTo(
@@ -224,7 +230,7 @@ fun FlashcardView(
                                     s.notStudiedLabel to MaterialTheme.colorScheme.onSurfaceVariant
                                 }
                             }
-                            Surface(
+                            if (!browsing) Surface(
                                 shape = RoundedCornerShape(50),
                                 color = statusColor.copy(alpha = 0.14f)
                             ) {

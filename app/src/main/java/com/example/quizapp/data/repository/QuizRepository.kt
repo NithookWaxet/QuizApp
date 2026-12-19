@@ -1610,6 +1610,20 @@ class QuizRepository(private val context: Context) {
         persistUserStats(updatedStats)
     }
 
+    fun resetMastery(moduleId: String, statuses: Set<CardMasteryStatus>) {
+        val updated = _modules.value.map { module ->
+            if (module.id != moduleId) module else module.copy(cards = module.cards.map { card ->
+                if (card.status !in statuses || card.status == CardMasteryStatus.NOT_STUDIED) card
+                else card.copy(
+                    masteryScore = 0, isMastered = false, needsReview = false,
+                    reviewCount = 0, lastStudiedTimestamp = 0L, easeFactor = 2.5f,
+                    intervalDays = 0, repetitions = 0, lapses = 0, nextReviewTimestamp = 0L
+                )
+            })
+        }
+        saveStudyProgress(updated, countAnswer = false)
+    }
+
     fun toggleCardStarred(moduleId: String, cardId: String) {
         val current = _modules.value.toMutableList()
         val mIdx = current.indexOfFirst { it.id == moduleId }
