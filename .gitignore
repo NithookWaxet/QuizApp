@@ -2,12 +2,10 @@
 .gradle
 .kotlin
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+/.idea/
+/gradle/gradle-daemon-jvm.properties
+hs_err_pid*.log
+replay_pid*.log
 .DS_Store
 /build
 /app/build
