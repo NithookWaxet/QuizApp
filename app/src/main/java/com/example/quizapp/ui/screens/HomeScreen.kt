@@ -57,6 +57,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -117,7 +118,7 @@ fun HomeScreen(
     onOpenCreateModule: () -> Unit,
     onOpenPhotoScanner: () -> Unit = {},
     onOpenImportExport: () -> Unit,
-    onOpenAiTutor: () -> Unit,
+    onOpenAiTutor: (() -> Unit)?,
     onOpenLibrary: (Int) -> Unit = {},
     onOpenSettings: () -> Unit,
     onDeleteModule: (String) -> Unit,
@@ -180,7 +181,7 @@ private fun HomeContent(
     onOpenCreateModule: () -> Unit,
     onOpenPhotoScanner: () -> Unit,
     onOpenImportExport: () -> Unit,
-    onOpenAiTutor: () -> Unit,
+    onOpenAiTutor: (() -> Unit)?,
     onOpenLibrary: (Int) -> Unit,
     onOpenSettings: () -> Unit,
     onDeleteModule: (String) -> Unit,
@@ -251,7 +252,7 @@ private fun HomeContent(
                             text = s.appName,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = MaterialTheme.colorScheme.secondary
                         )
                     }
                 },
@@ -299,6 +300,11 @@ private fun HomeContent(
             ) {
                 NavigationBarItem(
                     selected = true,
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = MaterialTheme.colorScheme.primary,
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedTextColor = MaterialTheme.colorScheme.secondary
+                    ),
                     onClick = { },
                     icon = {
                         Icon(
@@ -374,7 +380,7 @@ private fun HomeContent(
                 }
             }
 
-            item(key = "home_tutor", contentType = "home_tutor") {
+            if (onOpenAiTutor != null) item(key = "home_tutor", contentType = "home_tutor") {
                 Card(
                     onClick = onOpenAiTutor,
                     shape = RoundedCornerShape(20.dp),
@@ -762,7 +768,8 @@ private fun HomeContent(
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = "Создайте модуль или попросите Репетитора сделать его",
+                                        text = if (onOpenAiTutor == null) "Создайте первый модуль"
+                                        else "Создайте модуль или попросите Репетитора сделать его",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

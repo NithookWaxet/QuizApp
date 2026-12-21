@@ -284,7 +284,7 @@ fun AiChatScreen(
                         Icon(
                             imageVector = Icons.Default.Psychology,
                             contentDescription = null,
-                            tint = Color(0xFF7C3AED),
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -463,7 +463,7 @@ fun AiChatScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color(0xFF7C3AED).copy(alpha = 0.08f))
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
                                 .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
                                 .testTag("chat_editing_banner"),
                             verticalAlignment = Alignment.CenterVertically
@@ -471,7 +471,7 @@ fun AiChatScreen(
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = null,
-                                tint = Color(0xFF7C3AED),
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
@@ -480,7 +480,7 @@ fun AiChatScreen(
                                     text = QuizStrings.chatEditingMessage(activeLanguage),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF7C3AED)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = editing.text.ifBlank { "📎" },
@@ -556,7 +556,7 @@ fun AiChatScreen(
                                 Icon(
                                     imageVector = Icons.Default.AttachFile,
                                     contentDescription = "Прикрепить фото или файл",
-                                    tint = if (pendingAttachments.isNotEmpty()) Color(0xFF7C3AED) else MaterialTheme.colorScheme.onSurfaceVariant
+                                    tint = if (pendingAttachments.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
 
@@ -567,7 +567,7 @@ fun AiChatScreen(
                                 DropdownMenuItem(
                                     text = { Text("Фото / картинки (можно несколько)", fontWeight = FontWeight.Medium) },
                                     leadingIcon = {
-                                        Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = Color(0xFF7C3AED))
+                                        Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                     },
                                     onClick = {
                                         isAttachMenuOpen = false
@@ -625,7 +625,7 @@ fun AiChatScreen(
                                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                                 focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                focusedBorderColor = Color(0xFF7C3AED),
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
                                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                                 focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                 unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
@@ -671,13 +671,13 @@ fun AiChatScreen(
                                 modifier = Modifier
                                     .size(48.dp)
                                     .clip(CircleShape)
-                                    .background(if (canSend) Color(0xFF7C3AED) else MaterialTheme.colorScheme.surfaceVariant)
+                                    .background(if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                     .testTag("chat_send_button")
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.Send,
                                     contentDescription = "Send",
-                                    tint = if (canSend) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = if (canSend) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }

@@ -510,7 +510,7 @@ fun ImportExportScreen(
                                                 text = if (isCustom) "Мой / импортированный модуль" else "Стандартный модуль",
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = if (isCustom) Color(0xFF16A34A) else MaterialTheme.colorScheme.onSurfaceVariant
+                                                color = if (isCustom) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                         Text(
@@ -793,7 +793,7 @@ fun ImportExportScreen(
                                 text = "Мои и импортированные модули (${filteredCustom.size})",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF16A34A),
+                                color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
                             )
                         }

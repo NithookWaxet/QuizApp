@@ -57,8 +57,6 @@ import com.example.quizapp.data.model.AgentStepStatus
 import com.example.quizapp.data.model.AppLanguage
 import com.example.quizapp.data.model.ChatMessage
 
-private val AgentAccent = Color(0xFF7C3AED)
-private val AgentGreen = Color(0xFF16A34A)
 
 /** Сообщение ассистента: лента действий агента, подтверждение, текст ответа, быстрые действия. */
 @Composable
@@ -78,7 +76,7 @@ internal fun AssistantMessageBubble(
     ) {
         Surface(
             shape = CircleShape,
-            color = AgentAccent,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .size(32.dp)
                 .padding(top = 4.dp)
@@ -87,7 +85,7 @@ internal fun AssistantMessageBubble(
                 Icon(
                     imageVector = Icons.Default.AutoAwesome,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(16.dp)
                 )
             }
@@ -122,14 +120,14 @@ internal fun AssistantMessageBubble(
                             textColor = MaterialTheme.colorScheme.onSurface,
                             codeBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
                             codeTextColor = MaterialTheme.colorScheme.primary,
-                            accentColor = AgentAccent
+                            accentColor = MaterialTheme.colorScheme.primary
                         )
                     }
                     if (approval == null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
-                                color = AgentAccent,
+                                color = MaterialTheme.colorScheme.primary,
                                 strokeWidth = 2.dp
                             )
                             if (!isStreaming) {
@@ -154,7 +152,7 @@ internal fun AssistantMessageBubble(
                         textColor = MaterialTheme.colorScheme.onSurface,
                         codeBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
                         codeTextColor = MaterialTheme.colorScheme.primary,
-                        accentColor = AgentAccent
+                        accentColor = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -192,13 +190,13 @@ internal fun AssistantMessageBubble(
                         onClick = { onQuickPrompt("Создай модуль с карточками по ключевым понятиям из твоего предыдущего ответа") },
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        border = BorderStroke(1.dp, AgentAccent.copy(alpha = 0.4f)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
                         modifier = Modifier.testTag("make_cards_from_reply_${msg.id}")
                     ) {
                         Icon(
                             imageVector = Icons.Default.Style,
                             contentDescription = null,
-                            tint = AgentAccent,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -206,7 +204,7 @@ internal fun AssistantMessageBubble(
                             text = "Сделать карточки по этому ответу",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = AgentAccent
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -284,10 +282,10 @@ private fun StepRow(step: AgentStep) {
             when (step.status) {
                 AgentStepStatus.RUNNING -> CircularProgressIndicator(
                     modifier = Modifier.size(13.dp),
-                    color = AgentAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     strokeWidth = 2.dp
                 )
-                AgentStepStatus.DONE -> Icon(Icons.Default.Check, null, tint = AgentGreen, modifier = Modifier.size(15.dp))
+                AgentStepStatus.DONE -> Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(15.dp))
                 AgentStepStatus.ERROR -> Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(15.dp))
                 AgentStepStatus.DENIED -> Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(15.dp))
                 AgentStepStatus.AWAITING_APPROVAL -> Icon(Icons.Default.Warning, null, tint = Color(0xFFD97706), modifier = Modifier.size(15.dp))
@@ -370,7 +368,7 @@ private fun ApprovalCard(approval: AgentApproval, onResolve: (String, Boolean) -
                         .weight(1f)
                         .testTag("agent_approval_confirm")
                 ) {
-                    Text("Подтвердить", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("Подтвердить", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                 }
                 OutlinedButton(
                     onClick = { onResolve(approval.id, false) },
@@ -394,8 +392,8 @@ private fun TouchedModulesBlock(msg: ChatMessage, onOpenModule: (String) -> Unit
             Surface(
                 onClick = { onOpenModule(tm.id) },
                 shape = RoundedCornerShape(10.dp),
-                color = AgentGreen.copy(alpha = 0.10f),
-                border = BorderStroke(1.dp, AgentGreen.copy(alpha = 0.35f)),
+                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.10f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("open_touched_module_${tm.id}")
@@ -404,7 +402,7 @@ private fun TouchedModulesBlock(msg: ChatMessage, onOpenModule: (String) -> Unit
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Style, null, tint = AgentGreen, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Style, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Открыть «${tm.title}»",
@@ -466,10 +464,10 @@ private fun ErrorBlock(text: String, onOpenSettings: () -> Unit) {
                 imageVector = Icons.Default.Settings,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
-                tint = Color.White
+                tint = MaterialTheme.colorScheme.onPrimary
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Открыть Настройки ИИ", fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text("Открыть Настройки ИИ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
         }
     }
 }

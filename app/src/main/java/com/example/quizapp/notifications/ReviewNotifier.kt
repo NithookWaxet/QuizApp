@@ -22,7 +22,6 @@ object ReviewNotifier {
     const val CHANNEL_BACKLOG = "review_backlog"
     private const val ID_TODAY = 4101
     private const val ID_BACKLOG = 4102
-    private const val ACCENT_COLOR = 0xFF16A34A.toInt()
 
     fun ensureChannels(context: Context, lang: AppLanguage) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -85,7 +84,7 @@ object ReviewNotifier {
         )
         val builder = NotificationCompat.Builder(context, if (isToday) CHANNEL_TODAY else CHANNEL_BACKLOG)
             .setSmallIcon(R.drawable.ic_stat_review)
-            .setColor(ACCENT_COLOR)
+            .setColor(ContextCompat.getColor(context, R.color.myquiz_turquoise))
             .setContentTitle(notice.title)
             .setContentText(notice.text)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

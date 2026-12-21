@@ -137,14 +137,14 @@ fun PhotoToCardsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = CircleShape,
-                            color = Color(0xFFEFF6FF),
+                            color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(34.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.CameraAlt,
                                     contentDescription = null,
-                                    tint = Color(0xFF2563EB),
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -200,14 +200,14 @@ fun PhotoToCardsScreen(
                             modifier = Modifier
                                 .padding(end = 8.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF16A34A))
+                                .background(MaterialTheme.colorScheme.primary)
                                 .size(36.dp)
                                 .testTag("save_photo_module_button")
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Check,
                                 contentDescription = "Save Module",
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -281,8 +281,8 @@ fun PhotoToCardsScreen(
                                     .fillMaxWidth()
                                     .height(160.dp)
                                     .clip(RoundedCornerShape(16.dp))
-                                    .background(Color(0xFFEFF6FF))
-                                    .border(1.5.dp, Color(0xFF93C5FD), RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.primaryContainer)
+                                    .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
                                     .clickable {
                                         photoPickerLauncher.launch(
                                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -294,14 +294,14 @@ fun PhotoToCardsScreen(
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Surface(
                                         shape = CircleShape,
-                                        color = Color(0xFF2563EB),
+                                        color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(52.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
                                                 imageVector = Icons.Default.AddPhotoAlternate,
                                                 contentDescription = null,
-                                                tint = Color.White,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.size(28.dp)
                                             )
                                         }
@@ -311,12 +311,12 @@ fun PhotoToCardsScreen(
                                         text = "Выберите фото или скан конспекта",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 15.sp,
-                                        color = Color(0xFF1E3A8A)
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                     Text(
                                         text = "Поддерживаются страницы книг, лекций, рукописные заметки",
                                         fontSize = 12.sp,
-                                        color = Color(0xFF3B82F6),
+                                        color = MaterialTheme.colorScheme.secondary,
                                         textAlign = TextAlign.Center
                                     )
                                 }
@@ -331,7 +331,7 @@ fun PhotoToCardsScreen(
                             ) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(20.dp),
-                                    color = Color(0xFF2563EB),
+                                    color = MaterialTheme.colorScheme.primary,
                                     strokeWidth = 2.dp
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
@@ -339,7 +339,7 @@ fun PhotoToCardsScreen(
                                     text = "ИИ Gemini распознаёт учебный материал...",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF2563EB)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }

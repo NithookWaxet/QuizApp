@@ -9,6 +9,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -175,6 +178,8 @@ fun SettingsScreen(
         Result.failure(IllegalStateException("Not wired"))
     },
     onOpenImportExport: () -> Unit = {},
+    showTutor: Boolean = true,
+    onShowTutorChange: (Boolean) -> Unit = {},
     onBack: () -> Unit
 ) {
     val startSubPage = when (startPage) {
@@ -211,6 +216,8 @@ fun SettingsScreen(
         when (page) {
             SettingsSubPage.ROOT -> {
                 SettingsRootScreen(
+                    showTutor = showTutor,
+                    onShowTutorChange = onShowTutorChange,
                     activeLanguage = activeLanguage,
                     activeProfile = activeProfile,
                     databaseSummary = databaseSummary,
@@ -322,6 +329,8 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsRootScreen(
+    showTutor: Boolean,
+    onShowTutorChange: (Boolean) -> Unit,
     activeLanguage: AppLanguage,
     activeProfile: AiProfile,
     databaseSummary: DatabaseRestoreResult,
@@ -445,6 +454,37 @@ private fun SettingsRootScreen(
                             showChevron = true,
                             testTag = "settings_ai_mode_row"
                         )
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = 60.dp, end = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .testTag("settings_show_tutor")
+                                .toggleable(showTutor, role = Role.Switch, onValueChange = onShowTutorChange)
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                if (showTutor) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(Modifier.width(18.dp))
+                            Text(
+                                text = when (activeLanguage) {
+                                    AppLanguage.RU -> "Показывать «Репетитор» на главной"
+                                    AppLanguage.EN -> "Show Tutor on the home screen"
+                                    AppLanguage.ES -> "Mostrar el tutor en la pantalla de inicio"
+                                },
+                                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Switch(checked = showTutor, onCheckedChange = null)
+                        }
 
                         HorizontalDivider(
                             modifier = Modifier.padding(start = 60.dp, end = 16.dp),

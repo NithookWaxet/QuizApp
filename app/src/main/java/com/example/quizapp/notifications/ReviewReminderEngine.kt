@@ -12,7 +12,7 @@ import com.example.quizapp.data.repository.QuizRepository
  * ([ReviewReminderReceiver]) ровно тогда, когда нужно что-то проверить.
  */
 object ReviewReminderEngine {
-    const val ACTION_ALARM = "com.burmal.quizapp.action.REVIEW_ALARM"
+    const val ACTION_ALARM = "${com.example.BuildConfig.APPLICATION_ID}.action.REVIEW_ALARM"
     private const val ALARM_REQUEST_CODE = 4100
 
     enum class Mode {

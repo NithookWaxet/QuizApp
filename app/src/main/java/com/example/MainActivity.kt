@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -129,7 +130,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         val repository = QuizRepository.shared(applicationContext)
         askNotificationPermissionOnce()
         setContent {
@@ -162,6 +166,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun QuizAppNavHost(repository: QuizRepository) {
+    val showTutor by repository.showTutor.collectAsState()
     var currentScreen by remember { mutableStateOf<Screen>(Screen.Home) }
     val modules by repository.modules.collectAsState()
     val userStats by repository.userStats.collectAsState()
@@ -199,7 +204,7 @@ fun QuizAppNavHost(repository: QuizRepository) {
                 is Screen.Test -> Screen.ModuleDetail(s.moduleId)
                 is Screen.Review -> if (s.returnToModule && s.moduleId != null) Screen.ModuleDetail(s.moduleId) else Screen.Home
                 is Screen.ImportExport -> if (s.initialModuleId != null) Screen.ModuleDetail(s.initialModuleId) else Screen.Home
-                is Screen.Settings -> if (s.returnToAiChat) Screen.AiChat else Screen.Home
+                is Screen.Settings -> if (s.returnToAiChat && showTutor) Screen.AiChat else Screen.Home
                 else -> Screen.Home
             }
         }
@@ -220,7 +225,7 @@ fun QuizAppNavHost(repository: QuizRepository) {
                     onOpenCreateModule = { currentScreen = Screen.CreateModule },
                     onOpenPhotoScanner = { currentScreen = Screen.CreateModule },
                     onOpenImportExport = { currentScreen = Screen.ImportExport() },
-                    onOpenAiTutor = { currentScreen = Screen.AiChat },
+                    onOpenAiTutor = if (showTutor) ({ currentScreen = Screen.AiChat }) else null,
                     onOpenLibrary = { tab -> currentScreen = Screen.Library(tab) },
                     onOpenSettings = { currentScreen = Screen.Settings() },
                     onDeleteModule = { repository.deleteModule(it) },
@@ -484,6 +489,8 @@ fun QuizAppNavHost(repository: QuizRepository) {
                 }
                 SettingsScreen(
                     startPage = screen.startPage,
+                    showTutor = showTutor,
+                    onShowTutorChange = repository::setShowTutor,
                     activeLanguage = activeLanguage,
                     onLanguageChange = { repository.setLanguage(it) },
                     themeMode = themeMode,
@@ -513,7 +520,7 @@ fun QuizAppNavHost(repository: QuizRepository) {
                         repository.importFullDatabaseFromJson(jsonStr, replace)
                     },
                     onOpenImportExport = { currentScreen = Screen.ImportExport() },
-                    onBack = { currentScreen = if (screen.returnToAiChat) Screen.AiChat else Screen.Home }
+                    onBack = { currentScreen = if (screen.returnToAiChat && showTutor) Screen.AiChat else Screen.Home }
                 )
             }
             is Screen.CreateModule -> {

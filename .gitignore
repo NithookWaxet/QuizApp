@@ -22,5 +22,9 @@ debug.keystore.base64
 .build-outputs/
 *.jks
 *.p12
+quizapp-key
+quizapp-key.*
+pas.txt
+/app/release/
 keystore.zip
 *.zip

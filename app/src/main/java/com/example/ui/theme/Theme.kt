@@ -6,19 +6,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.example.quizapp.data.model.AppColorTheme
 
-private val DarkGreenScheme = darkColorScheme(
-    primary = AppPrimaryGreen,
-    onPrimary = AppOnPrimaryGreen,
-    primaryContainer = AppPrimaryContainerGreen,
-    onPrimaryContainer = AppOnPrimaryContainerGreen,
-    secondary = AppSecondaryGreen,
-    onSecondary = AppOnPrimaryGreen,
-    secondaryContainer = AppSecondaryContainerGreen,
-    onSecondaryContainer = AppOnSecondaryContainerGreen,
-    tertiary = Color(0xFF86EFAC),
-    onTertiary = Color(0xFF052E16),
-    tertiaryContainer = Color(0xFF14532D),
-    onTertiaryContainer = Color(0xFFDCFCE7),
+private val TurquoiseScheme = darkColorScheme(
+    primary = AppPrimaryTurquoise,
+    surfaceTint = AppPrimaryTurquoise,
+    inversePrimary = AppPrimaryContainerTurquoise,
+    inverseSurface = AppTextPrimary,
+    inverseOnSurface = AppSurfaceDark,
+    onPrimary = AppOnPrimaryTurquoise,
+    primaryContainer = AppPrimaryContainerTurquoise,
+    onPrimaryContainer = AppOnPrimaryContainerTurquoise,
+    secondary = AppSecondaryTurquoise,
+    onSecondary = AppOnPrimaryTurquoise,
+    secondaryContainer = AppSecondaryContainerTurquoise,
+    onSecondaryContainer = AppOnSecondaryContainerTurquoise,
+    tertiary = Color(0xFFA1EAE0),
+    onTertiary = AppOnPrimaryTurquoise,
+    tertiaryContainer = AppPrimaryContainerTurquoise,
+    onTertiaryContainer = AppOnPrimaryContainerTurquoise,
     background = AppBackgroundDark,
     onBackground = AppTextPrimary,
     surface = AppSurfaceDark,
@@ -41,7 +45,7 @@ fun MyApplicationTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = DarkGreenScheme,
+        colorScheme = TurquoiseScheme,
         typography = Typography,
         content = content
     )

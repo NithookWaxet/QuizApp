@@ -7,4 +7,7 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="myquiz_turquoise">#45B5AA</color>
+    <color name="myquiz_logo_dark">#06232D</color>
+    <color name="myquiz_logo_back">#75E4DB</color>
 </resources>

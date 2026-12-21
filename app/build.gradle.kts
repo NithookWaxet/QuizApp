@@ -10,7 +10,7 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.burmal.quizapp"
+    applicationId = "com.nithookwaxet.myquiz"
     minSdk = 24
     targetSdk = 36
     versionCode = 5
@@ -21,17 +21,17 @@ android {
 
   // Release-подпись настраивается только если keystore реально существует
   // (иначе Gradle sync/сборка debug падает из-за отсутствующего файла).
-  val releaseKeystore = File(System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks")
-  val hasReleaseKeystore = releaseKeystore.exists()
+  val releaseKeystore = File(System.getenv("KEYSTORE_PATH") ?: "${rootDir}/quizapp-key")
+  val hasReleaseKeystore = releaseKeystore.isFile
   val customDebugKeystore = File("${rootDir}/debug.keystore")
 
   signingConfigs {
     if (hasReleaseKeystore) {
       create("release") {
         storeFile = releaseKeystore
-        storePassword = System.getenv("STORE_PASSWORD") ?: "android"
-        keyAlias = "upload"
-        keyPassword = System.getenv("KEY_PASSWORD") ?: "android"
+        storePassword = System.getenv("STORE_PASSWORD")
+        keyAlias = "quizapp-key"
+        keyPassword = System.getenv("KEY_PASSWORD")
       }
     }
     if (customDebugKeystore.exists()) {
@@ -41,6 +41,15 @@ android {
         keyAlias = "androiddebugkey"
         keyPassword = "android"
       }
+    }
+  }
+
+  splits {
+    abi {
+      isEnable = true
+      reset()
+      include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+      isUniversalApk = true
     }
   }
 

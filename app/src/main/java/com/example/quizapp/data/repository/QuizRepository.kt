@@ -101,6 +101,14 @@ class QuizRepository(private val context: Context) {
     private val _activeLanguage = MutableStateFlow(AppLanguage.RU)
     val activeLanguage: StateFlow<AppLanguage> = _activeLanguage.asStateFlow()
 
+    private val _showTutor = MutableStateFlow(prefs.getBoolean("show_tutor", true))
+    val showTutor: StateFlow<Boolean> = _showTutor.asStateFlow()
+
+    fun setShowTutor(visible: Boolean) {
+        prefs.edit().putBoolean("show_tutor", visible).apply()
+        _showTutor.value = visible
+    }
+
     private val _themeMode = MutableStateFlow(AppThemeMode.SYSTEM)
     val themeMode: StateFlow<AppThemeMode> = _themeMode.asStateFlow()
 
