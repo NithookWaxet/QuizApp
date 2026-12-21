@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
 import com.example.quizapp.data.model.AppLanguage
+import com.example.quizapp.data.model.AppColorTheme
 
 /** Показ и скрытие уведомлений о повторении. Два канала — пользователь может выключить любой в системных настройках. */
 object ReviewNotifier {
@@ -82,9 +83,11 @@ object ReviewNotifier {
             openApp,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val prefs = context.getSharedPreferences("quizapp_prefs", Context.MODE_PRIVATE)
+        val theme = AppColorTheme.fromKey(prefs.getString(AppColorTheme.PREFERENCE, null))
         val builder = NotificationCompat.Builder(context, if (isToday) CHANNEL_TODAY else CHANNEL_BACKLOG)
             .setSmallIcon(R.drawable.ic_stat_review)
-            .setColor(ContextCompat.getColor(context, R.color.myquiz_turquoise))
+            .setColor(theme.previewHex.toInt())
             .setContentTitle(notice.title)
             .setContentText(notice.text)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

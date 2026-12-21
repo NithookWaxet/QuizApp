@@ -354,15 +354,15 @@ object QuizStrings {
     }
 
     fun colorAccentTitle(lang: AppLanguage) = when (lang) {
-        AppLanguage.RU -> "Цветовая палитра Material 3"
-        AppLanguage.EN -> "Material 3 Color Palette"
-        AppLanguage.ES -> "Paleta de colores Material 3"
+        AppLanguage.RU -> "Цвет приложения"
+        AppLanguage.EN -> "App color"
+        AppLanguage.ES -> "Color de la aplicación"
     }
 
     fun colorAccentSubtitle(lang: AppLanguage) = when (lang) {
-        AppLanguage.RU -> "Выберите динамический системный цвет или акцентную схему"
-        AppLanguage.EN -> "Choose system dynamic color or a custom accent scheme"
-        AppLanguage.ES -> "Elige color dinámico del sistema o un esquema personalizado"
+        AppLanguage.RU -> "Выберите оттенок Pantone TCX"
+        AppLanguage.EN -> "Choose a Pantone TCX shade"
+        AppLanguage.ES -> "Elige un tono Pantone TCX"
     }
 
     fun themeSystem(lang: AppLanguage) = when (lang) {
@@ -458,8 +458,8 @@ object QuizStrings {
             themeSystem = "System",
             themeLight = "Light",
             themeDark = "Dark",
-            colorThemeLabel = "Material 3 Color Palette",
-            colorThemeSubtitle = "Follows system dynamic colors by default",
+            colorThemeLabel = "App color",
+            colorThemeSubtitle = "Pantone TCX",
             colorSystem = "Dynamic (System)",
             colorIndigo = "Indigo",
             colorOcean = "Ocean",
@@ -587,8 +587,8 @@ object QuizStrings {
             themeSystem = "Sistema",
             themeLight = "Claro",
             themeDark = "Oscuro",
-            colorThemeLabel = "Paleta de colores Material 3",
-            colorThemeSubtitle = "Por defecto sigue los colores del sistema",
+            colorThemeLabel = "Color de la aplicación",
+            colorThemeSubtitle = "Pantone TCX",
             colorSystem = "Dinámico (Sistema)",
             colorIndigo = "Índigo",
             colorOcean = "Océano",
@@ -761,8 +761,8 @@ data class StringResources(
     val themeSystem: String = "Системная",
     val themeLight: String = "Светлая",
     val themeDark: String = "Темная",
-    val colorThemeLabel: String = "Цветовая палитра Material 3",
-    val colorThemeSubtitle: String = "По умолчанию следует за системными цветами",
+    val colorThemeLabel: String = "Цвет приложения",
+    val colorThemeSubtitle: String = "Pantone TCX",
     val colorSystem: String = "Динамическая (Система)",
     val colorIndigo: String = "Индиго",
     val colorOcean: String = "Океан",

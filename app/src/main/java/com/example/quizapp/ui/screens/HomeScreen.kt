@@ -1,7 +1,6 @@
 package com.example.quizapp.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -240,12 +239,14 @@ private fun HomeContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Image(
+                        Icon(
                             painter = painterResource(id = R.drawable.ic_app_logo),
+                            tint = MaterialTheme.colorScheme.primary,
                             contentDescription = s.appName,
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .testTag("home_app_logo")
                         )
                         Text(

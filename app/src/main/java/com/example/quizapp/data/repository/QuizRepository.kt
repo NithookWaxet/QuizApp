@@ -112,7 +112,7 @@ class QuizRepository(private val context: Context) {
     private val _themeMode = MutableStateFlow(AppThemeMode.SYSTEM)
     val themeMode: StateFlow<AppThemeMode> = _themeMode.asStateFlow()
 
-    private val _colorTheme = MutableStateFlow(AppColorTheme.SYSTEM)
+    private val _colorTheme = MutableStateFlow(AppColorTheme.TURQUOISE)
     val colorTheme: StateFlow<AppColorTheme> = _colorTheme.asStateFlow()
 
     private val _userStats = MutableStateFlow(loadUserStats())
@@ -313,8 +313,7 @@ class QuizRepository(private val context: Context) {
         val themeKey = prefs.getString("app_theme_mode", AppThemeMode.SYSTEM.key) ?: AppThemeMode.SYSTEM.key
         _themeMode.value = AppThemeMode.entries.find { it.key == themeKey } ?: AppThemeMode.SYSTEM
 
-        val colorKey = prefs.getString("app_color_theme", AppColorTheme.SYSTEM.key) ?: AppColorTheme.SYSTEM.key
-        _colorTheme.value = AppColorTheme.entries.find { it.key == colorKey } ?: AppColorTheme.SYSTEM
+        _colorTheme.value = AppColorTheme.fromKey(prefs.getString(AppColorTheme.PREFERENCE, null))
 
         val profilesJson = prefs.getString("ai_profiles_json", null)
         val loadedProfiles = if (!profilesJson.isNullOrBlank()) {
@@ -426,7 +425,7 @@ class QuizRepository(private val context: Context) {
 
     fun setColorTheme(theme: AppColorTheme) {
         _colorTheme.value = theme
-        prefs.edit().putString("app_color_theme", theme.key).apply()
+        prefs.edit().putString(AppColorTheme.PREFERENCE, theme.key).apply()
     }
 
     fun addAiProfile(

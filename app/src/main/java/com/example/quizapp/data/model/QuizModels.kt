@@ -12,22 +12,36 @@ enum class AppThemeMode(val key: String) {
     DARK("dark")
 }
 
+/** Screen approximations of the named Pantone TCX swatches. Keys are persisted. */
 enum class AppColorTheme(
     val key: String,
+    val pantoneCode: String,
+    val pantoneName: String,
+    val previewHex: Long,
     val titleRu: String,
     val titleEn: String,
-    val titleEs: String,
-    val previewHex: Long
+    val titleEs: String
 ) {
-    SYSTEM("system", "Динамический (Система)", "Dynamic (System)", "Dinámico (Sistema)", 0xFF4F46E5),
-    INDIGO("indigo", "Индиго", "Indigo", "Índigo", 0xFF4355B9),
-    OCEAN("ocean", "Океан", "Ocean", "Océano", 0xFF006493),
-    EMERALD("emerald", "Изумруд", "Emerald", "Esmeralda", 0xFF006C4C),
-    VIOLET("violet", "Аметист", "Violet", "Violeta", 0xFF6750A4),
-    ROSE("rose", "Рубин", "Rose", "Rubí", 0xFF9C4146);
+    RED("red", "17-1563", "Cherry Tomato", 0xFFEB3C27, "Красный", "Red", "Rojo"),
+    ORANGE("orange", "16-1359", "Orange Peel", 0xFFFA7A35, "Оранжевый", "Orange", "Naranja"),
+    YELLOW("yellow", "13-0647", "Illuminating", 0xFFF5DF4D, "Жёлтый", "Yellow", "Amarillo"),
+    LIME("lime", "15-0343", "Greenery", 0xFF88B04B, "Салатовый", "Lime", "Verde lima"),
+    GREEN("emerald", "16-5938", "Mint", 0xFF00A170, "Зелёный", "Green", "Verde"),
+    TURQUOISE("turquoise", "15-5519", "Turquoise", 0xFF45B5AA, "Бирюзовый", "Turquoise", "Turquesa"),
+    SKY("sky", "14-4318", "Sky Blue", 0xFF8ABAD3, "Голубой", "Sky blue", "Celeste"),
+    BLUE("ocean", "17-4139", "Azure Blue", 0xFF4D91C6, "Синий", "Blue", "Azul"),
+    VIOLET("violet", "16-3823", "Violet Tulip", 0xFF9E92C4, "Фиолетовый", "Violet", "Violeta"),
+    PINK("rose", "17-1937", "Hot Pink", 0xFFE55982, "Розовый", "Pink", "Rosa");
 
-    val seedColorHex: Long
-        get() = previewHex
+    val reference: String get() = "$pantoneName · $pantoneCode TCX"
+
+    companion object {
+        const val PREFERENCE = "app_color_theme"
+        fun fromKey(key: String?) = when (key) {
+            "indigo" -> BLUE
+            else -> entries.find { it.key == key } ?: TURQUOISE
+        }
+    }
 
     fun label(lang: AppLanguage): String = when (lang) {
         AppLanguage.RU -> titleRu

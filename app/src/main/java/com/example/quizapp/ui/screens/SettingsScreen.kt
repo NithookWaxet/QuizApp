@@ -45,6 +45,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import com.example.quizapp.data.locale.LocalStrings
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentPaste
@@ -156,7 +160,7 @@ fun SettingsScreen(
     onLanguageChange: (AppLanguage) -> Unit,
     themeMode: AppThemeMode,
     onThemeChange: (AppThemeMode) -> Unit,
-    colorTheme: AppColorTheme = AppColorTheme.SYSTEM,
+    colorTheme: AppColorTheme = AppColorTheme.TURQUOISE,
     onColorThemeChange: (AppColorTheme) -> Unit = {},
     aiProfiles: List<AiProfile>,
     activeProfile: AiProfile,
@@ -216,6 +220,8 @@ fun SettingsScreen(
         when (page) {
             SettingsSubPage.ROOT -> {
                 SettingsRootScreen(
+                    colorTheme = colorTheme,
+                    onColorThemeChange = onColorThemeChange,
                     showTutor = showTutor,
                     onShowTutorChange = onShowTutorChange,
                     activeLanguage = activeLanguage,
@@ -329,6 +335,8 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsRootScreen(
+    colorTheme: AppColorTheme,
+    onColorThemeChange: (AppColorTheme) -> Unit,
     showTutor: Boolean,
     onShowTutorChange: (Boolean) -> Unit,
     activeLanguage: AppLanguage,
@@ -341,6 +349,10 @@ private fun SettingsRootScreen(
     onOpenDatabaseBackup: () -> Unit,
     onBack: () -> Unit
 ) {
+    var showPalette by remember { mutableStateOf(false) }
+    if (showPalette) {
+        ColorThemeDialog(activeLanguage, colorTheme, onColorThemeChange) { showPalette = false }
+    }
     val aiModeTitle = when (activeLanguage) {
         AppLanguage.RU -> "Режим ИИ"
         AppLanguage.EN -> "AI Mode"
@@ -485,6 +497,21 @@ private fun SettingsRootScreen(
                             )
                             Switch(checked = showTutor, onCheckedChange = null)
                         }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = 60.dp, end = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+
+                        SettingsListRow(
+                            icon = Icons.Default.Palette,
+                            iconTint = MaterialTheme.colorScheme.secondary,
+                            title = LocalStrings.current.colorThemeLabel,
+                            subtitle = colorTheme.reference,
+                            onClick = { showPalette = true },
+                            showChevron = true,
+                            testTag = "settings_color_theme"
+                        )
 
                         HorizontalDivider(
                             modifier = Modifier.padding(start = 60.dp, end = 16.dp),
@@ -1146,6 +1173,56 @@ private fun SettingsListRow(
             )
         }
     }
+}
+
+@Composable
+private fun ColorThemeDialog(
+    language: AppLanguage,
+    current: AppColorTheme,
+    onSelect: (AppColorTheme) -> Unit,
+    dismiss: () -> Unit
+) {
+    val strings = LocalStrings.current
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(strings.colorThemeLabel) },
+        text = {
+            Column {
+                Text(strings.colorThemeSubtitle, style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary)
+                Spacer(Modifier.height(8.dp))
+                Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                    AppColorTheme.entries.forEach { option ->
+                        val selected = option == current
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .testTag("theme_${option.key}")
+                                .selectable(selected, role = Role.RadioButton) { onSelect(option) }
+                                .padding(vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.size(32.dp).background(Color(option.previewHex), CircleShape))
+                            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                                Text(option.label(language), style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface)
+                                Text(option.reference, style = MaterialTheme.typography.bodySmall)
+                            }
+                            if (selected) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.secondary)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = dismiss, modifier = Modifier.testTag("theme_done")) {
+                Text(when (language) {
+                    AppLanguage.RU -> "Готово"
+                    AppLanguage.EN -> "Done"
+                    AppLanguage.ES -> "Listo"
+                })
+            }
+        }
+    )
 }
 
 @Composable
