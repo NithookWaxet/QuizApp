@@ -277,18 +277,22 @@ private fun LearnRound(
     val currentStepItem = blockSteps.getOrNull(currentStepIndex.coerceIn(0, (blockSteps.size - 1).coerceAtLeast(0)))
         ?: LearnStepItem(currentBlockCards.first(), LearnQuestionType.MULTIPLE_CHOICE)
     val currentCard = currentStepItem.card
+    // A picture cannot be typed. Keep the text side as the answer on image-only cards.
+    val reverse = session.reverse(currentCard) && currentCard.definition.isNotBlank() && currentCard.term.isNotBlank()
+    val shown = if (reverse) currentCard.flipped() else currentCard
     val effectiveQuestionType = currentStepItem.questionType
     val isWrittenMode = effectiveQuestionType == LearnQuestionType.WRITTEN && currentCard.term.isNotBlank()
 
     val options = remember(currentStepIndex, currentBlockNumber, currentCard.sessionKey, module.cards.size, distractorPool?.size) {
         // В общем повторении неверные варианты берём из модуля текущей карточки (правдоподобнее),
         // а если там мало карточек — из всего пула.
-        val allCards = if (distractorPool != null) {
+        val pool = if (distractorPool != null) {
             val sameModule = distractorPool.filter { it.moduleId == currentCard.moduleId }
             if (sameModule.size >= 4) sameModule else distractorPool
         } else {
             module.cards
         }
+        val allCards = if (reverse) pool.map { it.flipped() } else pool
         val random = kotlin.random.Random(optionSeed + 31 * currentBlockNumber + currentStepIndex)
         val wrongAnswers = mutableSetOf<String>()
         if (allCards.size <= 4) {
@@ -297,7 +301,7 @@ private fun LearnRound(
             var attempts = 0
             while (wrongAnswers.size < 3 && attempts < 25) {
                 val candidate = allCards[random.nextInt(allCards.size)]
-                if (candidate.sessionKey != currentCard.sessionKey && candidate.termText != currentCard.termText && candidate.termText.isNotBlank()) {
+                if (candidate.sessionKey != currentCard.sessionKey && candidate.termText != shown.termText && candidate.termText.isNotBlank()) {
                     wrongAnswers.add(candidate.termText)
                 }
                 attempts++
@@ -305,13 +309,13 @@ private fun LearnRound(
             if (wrongAnswers.size < 3) {
                 for (c in allCards) {
                     if (wrongAnswers.size >= 3) break
-                    if (c.sessionKey != currentCard.sessionKey && c.termText != currentCard.termText && c.termText.isNotBlank()) {
+                    if (c.sessionKey != currentCard.sessionKey && c.termText != shown.termText && c.termText.isNotBlank()) {
                         wrongAnswers.add(c.termText)
                     }
                 }
             }
         }
-        (wrongAnswers.toList() + currentCard.termText).shuffled(random)
+        (wrongAnswers.toList() + shown.termText).shuffled(random)
     }
 
     val recordAnswer: (Boolean) -> Unit = { isCorrect ->
@@ -616,9 +620,9 @@ private fun LearnRound(
                         )
                     }
 
-                    if (currentCard.definition.isNotBlank()) {
+                    if (shown.definition.isNotBlank()) {
                         Text(
-                            text = currentCard.definition,
+                            text = shown.definition,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -644,7 +648,7 @@ private fun LearnRound(
                 ) {
                     options.forEachIndexed { index, optionText ->
                         val isSelected = selectedAnswer == optionText
-                        val isCorrectOption = optionText == currentCard.termText
+                        val isCorrectOption = optionText == shown.termText
 
                         val borderColor = when {
                             !isAnswerSubmitted && isSelected -> MaterialTheme.colorScheme.primary
@@ -665,7 +669,7 @@ private fun LearnRound(
                                 .clickable(enabled = !isAnswerSubmitted) {
                                     selectedAnswer = optionText
                                     isAnswerSubmitted = true
-                                    val correct = optionText == currentCard.termText
+                                    val correct = optionText == shown.termText
                                     recordAnswer(correct)
                                 }
                                 .testTag("learn_option_$index"),
@@ -745,7 +749,7 @@ private fun LearnRound(
                             onDone = {
                                 if (!isAnswerSubmitted && writtenInput.isNotBlank()) {
                                     isAnswerSubmitted = true
-                                    val isCorrect = writtenInput.trim().equals(currentCard.term.trim(), ignoreCase = true)
+                                    val isCorrect = writtenInput.trim().equals(shown.term.trim(), ignoreCase = true)
                                     recordAnswer(isCorrect)
                                 }
                             }
@@ -761,7 +765,7 @@ private fun LearnRound(
                                 enabled = writtenInput.isNotBlank(),
                                 onClick = {
                                     isAnswerSubmitted = true
-                                    val isCorrect = writtenInput.trim().equals(currentCard.term.trim(), ignoreCase = true)
+                                    val isCorrect = writtenInput.trim().equals(shown.term.trim(), ignoreCase = true)
                                     recordAnswer(isCorrect)
                                 },
                                 modifier = Modifier
@@ -791,7 +795,7 @@ private fun LearnRound(
                                 if (!lastSubmittedCorrect) {
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "${s.correctAnswerIs}: ${currentCard.termText}",
+                                        text = "${s.correctAnswerIs}: ${shown.termText}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )

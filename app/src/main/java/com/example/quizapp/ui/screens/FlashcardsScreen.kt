@@ -242,14 +242,14 @@ private fun FlashcardsRound(
             if (!isFlipped) {
                 stepFlipMap[currentStepKey] = true
                 hasBeenOpened = true
-                speakCardText(activeCard.definition)
+                speakCardText(session.present(activeCard).definition)
             } else {
                 lastTransitionDir = 1
                 hasBeenOpened = false
                 if (currentIndex < currentBlockCards.size - 1) {
                     currentIndex++
                     val nextCard = currentBlockCards[currentIndex]
-                    speakCardText(nextCard.term)
+                    speakCardText(session.present(nextCard).term)
                 } else {
                     advanceToNextBlockOrFinish()
                 }
@@ -390,7 +390,7 @@ private fun FlashcardsRound(
                             ?: currentBlockCards[currentIndex]
                         val stepIsFlipped = stepFlipMap[stepKey] ?: false
                         FlashcardView(
-                            card = cardInStep,
+                            card = session.present(cardInStep),
                             isFlipped = stepIsFlipped,
                             onFlip = {
                                 val nextState = !(stepFlipMap[stepKey] ?: false)

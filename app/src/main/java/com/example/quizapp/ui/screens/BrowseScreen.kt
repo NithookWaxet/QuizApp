@@ -64,7 +64,7 @@ fun BrowseScreen(module: StudyModule, onBack: () -> Unit) {
                     key(index, finished) {
                         var flipped by remember { mutableStateOf(false) }
                         FlashcardView(
-                            card = deck[index], isFlipped = flipped, onFlip = { flipped = !flipped },
+                            card = session.present(deck[index]), isFlipped = flipped, onFlip = { flipped = !flipped },
                             onSwipeLeft = { move(1) }, onSwipeRight = { move(-1) },
                             onSpeak = { SmartTtsHelper.speakSmart(voice, it) }, browsing = true
                         )

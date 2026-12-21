@@ -55,6 +55,7 @@ sealed class Screen {
     data object Home : Screen()
     data class Library(val initialTab: Int = 0) : Screen()
     data class ModuleDetail(val moduleId: String) : Screen()
+    data class Practice(val moduleId: String, val dictation: Boolean) : Screen()
     data class Browse(val moduleId: String) : Screen()
     data class Flashcards(val moduleId: String, val customCards: List<Flashcard>? = null) : Screen()
     data class Learn(val moduleId: String, val customCards: List<Flashcard>? = null) : Screen()
@@ -191,6 +192,7 @@ fun QuizAppNavHost(repository: QuizRepository) {
     if (currentScreen !is Screen.Home) {
         BackHandler {
             currentScreen = when (val s = currentScreen) {
+                is Screen.Practice -> Screen.ModuleDetail(s.moduleId)
                 is Screen.Browse -> Screen.ModuleDetail(s.moduleId)
                 is Screen.Flashcards -> Screen.ModuleDetail(s.moduleId)
                 is Screen.Learn -> Screen.ModuleDetail(s.moduleId)
@@ -275,6 +277,7 @@ fun QuizAppNavHost(repository: QuizRepository) {
                             }
                         },
                         onBack = { currentScreen = Screen.Home },
+                        onOpenPractice = { currentScreen = Screen.Practice(mod.id, it) },
                         onOpenBrowse = { currentScreen = Screen.Browse(mod.id) },
                         onResetMastery = { repository.resetMastery(mod.id, it) },
                         onOpenFlashcards = { customCards ->
@@ -318,6 +321,15 @@ fun QuizAppNavHost(repository: QuizRepository) {
                 } else {
                     currentScreen = Screen.Home
                 }
+            }
+            is Screen.Practice -> {
+                val mod = resolveModule(screen.moduleId)
+                if (mod == null) currentScreen = Screen.Home
+                else com.example.quizapp.ui.screens.PracticeScreen(
+                    module = mod,
+                    dictation = screen.dictation,
+                    onBack = { currentScreen = Screen.ModuleDetail(mod.id) }
+                )
             }
             is Screen.Browse -> {
                 val mod = resolveModule(screen.moduleId)

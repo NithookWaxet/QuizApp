@@ -49,6 +49,8 @@ import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.AlertDialog
@@ -124,6 +126,7 @@ fun ModuleDetailScreen(
     reviewStats: ModuleReviewStats = ModuleReviewStats(),
     /** Повторить только карточки этого модуля, у которых наступил срок; null — кнопки нет. */
     onStartReview: (() -> Unit)? = null,
+    onOpenPractice: (Boolean) -> Unit = {},
     onOpenBrowse: () -> Unit = {},
     onResetMastery: (Set<CardMasteryStatus>) -> Unit = {}
 ) {
@@ -482,6 +485,18 @@ fun ModuleDetailScreen(
                         testTag = "mode_test_button"
                     )
 
+                    StudyModeMd3Row(
+                        icon = Icons.Default.Keyboard,
+                        title = "Письмо",
+                        onClick = { onOpenPractice(false) },
+                        testTag = "mode_write_button"
+                    )
+                    StudyModeMd3Row(
+                        icon = Icons.Default.Headphones,
+                        title = "Диктант",
+                        onClick = { onOpenPractice(true) },
+                        testTag = "mode_dictation_button"
+                    )
                     if (module.learningCount + module.masteredCount > 0) {
                         TextButton(onClick = { showReset = true }) { Text("Сбросить прогресс") }
                     }

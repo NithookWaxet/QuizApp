@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import com.example.quizapp.data.model.Flashcard
 import com.example.quizapp.data.model.StudyModule
 import com.example.quizapp.ui.screens.BrowseScreen
+import com.example.quizapp.ui.screens.PracticeScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,5 +43,30 @@ class BrowseScreenTest {
         reopen()
         compose.onNodeWithText("Начать заново").performClick()
         compose.onNodeWithText("Word 1").assertExists()
+    }
+
+    @Test
+    fun writingResumesDraftAndRepeatsOnlyErrors() {
+        val module = StudyModule(
+            id = "writing_test", title = "Test", description = "", category = "",
+            cards = (1..2).map { Flashcard("$it", "writing_test", "Word$it", "Answer$it") }
+        )
+        val visible = mutableStateOf(true)
+        compose.setContent {
+            if (visible.value) PracticeScreen(module, false) { visible.value = false }
+        }
+        compose.onNodeWithText("Answer1").assertExists()
+        compose.onNodeWithText("Не знаю").performClick()
+        compose.onNodeWithText("Далее").performClick()
+        compose.onNodeWithTag("practice_input").performTextInput("Word2")
+        compose.runOnIdle { visible.value = false }
+        compose.runOnIdle { visible.value = true }
+        compose.onNodeWithText("Продолжить").performClick()
+        compose.onNodeWithText("Проверить").performClick()
+        compose.onNodeWithText("Верно").assertExists()
+        compose.onNodeWithText("Результаты").performClick()
+        compose.onNodeWithText("Повторить ошибки (1)").performClick()
+        compose.onNodeWithText("Answer1").assertExists()
+        compose.onNodeWithText("1 / 1").assertExists()
     }
 }

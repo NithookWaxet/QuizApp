@@ -9,6 +9,8 @@ import com.example.quizapp.data.model.Flashcard
 import com.example.quizapp.data.model.StudyModule
 import com.example.quizapp.data.repository.QuizRepository
 import com.example.quizapp.ui.screens.StudySession
+import com.example.quizapp.ui.screens.Direction
+import com.example.quizapp.ui.screens.practiceCard
 import com.example.quizapp.ui.screens.putCards
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -480,5 +482,22 @@ class ReviewQueueRepositoryTest {
         assertTrue(open("browse").shuffled)
         assertFalse(open("browse").ask)
         assertTrue(open("learn").ask)
+    }
+
+    @Test
+    fun directionsSurviveReopenAndImagesAreNeverTyped() {
+        val prefs = context.getSharedPreferences("direction_test", 0)
+        val deck = customModule("deck", 20).cards
+        fun open() = StudySession(prefs, "write", deck, true, Direction.DEFINITION_FIRST)
+        val session = open()
+        val first = deck.first()
+        session.restart(side = Direction.TERM_FIRST)
+        assertEquals(first.definition, session.practiceCard(first).term)
+        assertEquals(first.term, session.practiceCard(first.copy(definition = "", imagePath = "x", imageOnBack = true)).term)
+        session.restart(side = Direction.MIXED)
+        session.save(JSONObject().putCards("order", deck))
+        val restored = open()
+        assertEquals(Direction.MIXED, restored.direction)
+        assertEquals(deck.map(session::present), deck.map(restored::present))
     }
 }

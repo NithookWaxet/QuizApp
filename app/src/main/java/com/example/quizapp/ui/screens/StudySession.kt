@@ -22,11 +22,22 @@ internal fun JSONObject.ids(name: String): List<String> {
 internal fun JSONObject.putCards(name: String, cards: List<Flashcard>) =
     put(name, JSONArray(cards.map { it.id }))
 
+internal enum class Direction(val label: String) {
+    TERM_FIRST("Термин → определение"),
+    DEFINITION_FIRST("Определение → термин"),
+    MIXED("В обе стороны")
+}
+
+internal fun Flashcard.flipped() = copy(
+    term = definition, definition = term, imageOnBack = !imageOnBack
+)
+
 internal class StudySession(
     private val prefs: SharedPreferences,
     private val key: String,
     val base: List<Flashcard>,
-    val enabled: Boolean
+    val enabled: Boolean,
+    private val defaultDirection: Direction = Direction.TERM_FIRST
 ) {
     private val byId = base.associateBy { it.id }
     private val source = base.map { it.id }
@@ -36,14 +47,32 @@ internal class StudySession(
         private set
     var shuffled = enabled && prefs.getBoolean("$key.shuffle", false)
         private set
+    var direction = Direction.entries.find { it.name == prefs.getString("$key.direction", null) } ?: defaultDirection
+        private set
+    private var seed = saved?.optInt("seed") ?: kotlin.random.Random.nextInt()
+
+    fun reverse(card: Flashcard): Boolean {
+        if (!enabled) return false
+        val termFirst = when (direction) {
+            Direction.TERM_FIRST -> true
+            Direction.DEFINITION_FIRST -> false
+            Direction.MIXED -> kotlin.random.Random(seed xor card.id.hashCode()).nextBoolean()
+        }
+        return termFirst != (defaultDirection == Direction.TERM_FIRST)
+    }
+
+    fun present(card: Flashcard) = if (reverse(card)) card.flipped() else card
+
     var generation by mutableIntStateOf(0)
         private set
     var ask by mutableStateOf(saved != null)
     fun cards(name: String) = saved?.ids(name).orEmpty().mapNotNull(byId::get)
     fun order() = cards("order").ifEmpty { if (shuffled) base.shuffled() else base }
 
-    fun restart(random: Boolean = shuffled) {
-        prefs.edit().remove(key).putBoolean("$key.shuffle", random).apply()
+    fun restart(random: Boolean = shuffled, side: Direction = direction) {
+        direction = side
+        seed = kotlin.random.Random.nextInt()
+        prefs.edit().remove(key).putBoolean("$key.shuffle", random).putString("$key.direction", side.name).apply()
         saved = null
         shuffled = random
         ask = false
@@ -52,7 +81,7 @@ internal class StudySession(
 
     fun save(state: JSONObject?) {
         if (!enabled) return
-        val raw = state?.put("source", JSONArray(source))?.toString()
+        val raw = state?.put("seed", seed)?.put("source", JSONArray(source))?.toString()
         if (prefs.getString(key, null) != raw) prefs.edit().putString(key, raw).apply()
     }
 }
@@ -63,7 +92,8 @@ internal fun rememberSession(mode: String, module: StudyModule, subset: List<Fla
     return remember(mode, module.id, subset, enabled) {
         val prefs = context.getSharedPreferences("study_sessions", 0)
         val scope = if (subset.isNullOrEmpty()) "all" else "subset"
-        StudySession(prefs, "$mode:$scope:${module.id}", subset?.takeIf { it.isNotEmpty() } ?: module.cards, enabled)
+        val side = if (mode in setOf("Learn", "write", "dictation")) Direction.DEFINITION_FIRST else Direction.TERM_FIRST
+        StudySession(prefs, "$mode:$scope:${module.id}", subset?.takeIf { it.isNotEmpty() } ?: module.cards, enabled, side)
     }
 }
 
@@ -83,6 +113,7 @@ internal fun StudySession.Resume(onBack: () -> Unit) {
 internal fun StudySession.Menu() {
     if (!enabled) return
     var open by remember { mutableStateOf(false) }
+    var side by remember { mutableStateOf(direction) }
     var pending by remember { mutableStateOf<Boolean?>(null) }
     Box {
         IconButton(onClick = { open = true }) {
@@ -98,16 +129,30 @@ internal fun StudySession.Menu() {
                     }
                 )
             }
+            HorizontalDivider()
+            Direction.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(if (option == direction) "✓ ${option.label}" else option.label) },
+                    onClick = {
+                        open = false
+                        if (option != direction) {
+                            side = option
+                            pending = shuffled
+                        }
+                    }
+                )
+            }
+            HorizontalDivider()
             DropdownMenuItem(text = { Text("Начать заново") }, onClick = { open = false; pending = shuffled })
         }
     }
     pending?.let { random ->
         AlertDialog(
-            onDismissRequest = { pending = null },
+            onDismissRequest = { pending = null; side = direction },
             title = { Text(if (random) "Начать заново вперемешку?" else "Начать заново по порядку?") },
-            text = { Text("Текущая позиция сбросится. Статусы карточек сохранятся.") },
-            confirmButton = { TextButton(onClick = { pending = null; restart(random) }) { Text("Начать заново") } },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text("Отмена") } }
+            text = { Text("${side.label}\nТекущая позиция сбросится. Статусы карточек сохранятся.") },
+            confirmButton = { TextButton(onClick = { pending = null; restart(random, side) }) { Text("Начать заново") } },
+            dismissButton = { TextButton(onClick = { pending = null; side = direction }) { Text("Отмена") } }
         )
     }
 }
